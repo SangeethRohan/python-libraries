@@ -1,20 +1,18 @@
-
 import ollama
 from langchain_ollama import ChatOllama
 
 from .config import (
     OLLAMA_HOST,
     OLLAMA_MODEL,
-    OLLAMA_TEMPERATURE
+    OLLAMA_TEMPERATURE,
+    OLLAMA_MODEL_SELECTION
 )
 
 
 def get_ollama_client(host=None):
     """Create and return an Ollama client."""
 
-    host = host or OLLAMA_HOST
-
-    return ollama.Client(host=host)
+    return ollama.Client(host=host or OLLAMA_HOST)
 
 
 def get_available_models(client=None):
@@ -49,11 +47,7 @@ def select_model(models):
             print("Enter a valid number.")
 
 
-def get_llm(
-    model=None,
-    host=None,
-    temperature=None
-):
+def get_llm(model=None, host=None, temperature=None):
     """Initialize and return LangChain Ollama model."""
 
     return ChatOllama(
@@ -72,7 +66,7 @@ def connect_ollama(
     host=None,
     temperature=None
 ):
-    """Connect to Ollama and return a LangChain model."""
+    """Connect to Ollama using environment configuration."""
 
     client = get_ollama_client(host)
 
@@ -81,16 +75,20 @@ def connect_ollama(
     if not models:
         raise RuntimeError("No Ollama models available.")
 
-    if model is None:
+    available_models = [m.model for m in models]
+
+    # Interactive selection if enabled
+    if OLLAMA_MODEL_SELECTION and model is None:
         model = select_model(models)
 
-    else:
-        available_models = [m.model for m in models]
+    # Otherwise use the configured environment model
+    model = model or OLLAMA_MODEL
 
-        if model not in available_models:
-            raise ValueError(
-                f"Model '{model}' is not installed."
-            )
+    if model not in available_models:
+        raise ValueError(
+            f"Model '{model}' is not installed. "
+            f"Available models: {', '.join(available_models)}"
+        )
 
     return get_llm(
         model=model,

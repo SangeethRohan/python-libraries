@@ -1,8 +1,6 @@
-
 import os
 from dotenv import load_dotenv
 
-# Load environment variables from the project directory
 load_dotenv()
 
 OLLAMA_HOST = os.getenv(
@@ -17,4 +15,8 @@ OLLAMA_MODEL = os.getenv(
 
 OLLAMA_TEMPERATURE = float(
     os.getenv("OLLAMA_TEMPERATURE", "0.7")
+)
+
+OLLAMA_MODEL_SELECTION = (
+    os.getenv("OLLAMA_MODEL_SELECTION", "no").lower() == "yes"
 )
